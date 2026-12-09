@@ -6,6 +6,7 @@
   --hover-scale: 1.05;
   --option-hover-scale: 1.02;
   --press-scale: .95;
+  --panel-closed-scale: .3;
   --enter-ease: cubic-bezier(.48, .03, .16, 1);
   --exit-ease: cubic-bezier(.52, .02, .15, 1);
   --press-ease: cubic-bezier(.23, 1, .32, 1);
@@ -119,7 +120,7 @@
 }
 .menu-options { display: grid; grid-auto-rows: minmax(var(--control-height), 1fr); }
 .popover > .morph > .panel:not([inert]) { pointer-events: auto; }
-.popover > .morph > .panel[inert] { scale: .3; opacity: 0; filter: blur(var(--content-blur)); }
+.popover > .morph > .panel[inert] { scale: var(--panel-closed-scale); opacity: 0; filter: blur(var(--content-blur)); }
 .panel p { margin: .25rem .3rem; font-size: .76rem; font-weight: 700; }
 .option {
   box-sizing: border-box;

@@ -481,18 +481,28 @@ function playMorph(source, opening) {
   const titleAt = textBox(title);
   const long = oldTitle && Math.hypot(oldTitle.left - titleAt.left, oldTitle.top - titleAt.top) >= 84;
   const oldAuthor = source?.parts.get('author')?.box;
-  const bodyTop = body.getBoundingClientRect().top;
-  const oldIcon = source?.parts.get('icon')?.box;
-  // Let the button's icon and label pass over the form before revealing it.
-  let bodyDelay = 0;
-  if (opening && oldAuthor?.bottom > bodyTop) bodyDelay = 120;
-  if (opening && oldIcon && Math.max(oldIcon.bottom, oldTitle?.bottom ?? 0) > bodyTop) bodyDelay = 220;
+  const bodyBox = body.getBoundingClientRect();
+  const bodyDelay = opening && oldAuthor?.bottom > bodyBox.top ? 120 : 0;
+  const scaleContent = bounds && !detail.book;
+  const bodyStart = { opacity: 0, filter: long ? `blur(${timing('--content-blur')})` : 'none' };
+  const bodyEnd = { opacity: 1, filter: long ? 'blur(0px)' : 'none' };
+  if (scaleContent) {
+    const scale = Number(timing('--panel-closed-scale'));
+    const centerX = bounds.left + bounds.width / 2;
+    const centerY = bounds.top + bounds.height / 2;
+    const pivot = `${centerX - bodyBox.left}px ${centerY - bodyBox.top}px`;
+    const scaledTop = centerY + (bodyBox.top - centerY) * scale;
+    // Reveal the fields below the shared label and icon throughout the morph.
+    const offset = Math.max(0, bounds.bottom - scaledTop);
+    Object.assign(bodyStart, { scale, transformOrigin: pivot, translate: `0px ${offset}px` });
+    Object.assign(bodyEnd, { scale: 1, transformOrigin: pivot, translate: '0px 0px' });
+  }
   const panelColor = getComputedStyle(fill).backgroundColor;
   const parts = [
     [surface, { clipPath: mask(surface, collapsed, radius), opacity: source ? 1 : 0 }, { clipPath: mask(surface, rest, 'var(--radius)'), opacity: 1 }],
     [fill, { clipPath: inner(collapsed, radius), backgroundColor: source?.fill ?? panelColor },
       { clipPath: inner(rest, 'var(--radius)'), backgroundColor: panelColor }],
-    [body, { opacity: 0, filter: long ? `blur(${timing('--content-blur')})` : 'none' }, { opacity: 1, filter: long ? 'blur(0px)' : 'none' }]
+    [body, bodyStart, bodyEnd]
   ];
   if (opening && source) {
     parts.push([frame, { backgroundColor: source.edge }, { backgroundColor: getComputedStyle(frame).backgroundColor }]);
@@ -531,10 +541,11 @@ function playMorph(source, opening) {
       const offset = opening ? .35 : .65;
       frames.splice(1, 0, { offset, color: from.color }, { offset, color: to.color });
     }
+    const quickReveal = element === body && !scaleContent;
     detail.animations.set(element, element.animate(frames, {
-      duration: element === body ? Math.min(duration, opening ? 180 : 120) : duration,
-      delay: element === body ? bodyDelay : 0,
-      easing: element === body ? 'linear' : easing,
+      duration: quickReveal ? Math.min(duration, opening ? 180 : 120) : duration,
+      delay: quickReveal ? bodyDelay : 0,
+      easing: quickReveal ? 'linear' : easing,
       fill: opening ? 'backwards' : 'both'
     }));
   }
