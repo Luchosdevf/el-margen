@@ -376,7 +376,7 @@ $('#empty-action').addEventListener('click', event => {
 });
 
 const typography = ['fontSize', 'fontWeight', 'lineHeight', 'letterSpacing'];
-const shared = ['title', 'author', 'cover'];
+const shared = ['title', 'author', 'cover', 'icon'];
 const maskEdges = ['top', 'right', 'bottom', 'left'];
 function textBox(element) {
   const range = document.createRange();
@@ -395,7 +395,7 @@ function captureOrigin(origin) {
     if (!element) continue;
     const style = getComputedStyle(element);
     parts.set(name, {
-      box: name === 'cover' ? element.getBoundingClientRect() : textBox(element),
+      box: name === 'cover' || name === 'icon' ? element.getBoundingClientRect() : textBox(element),
       font: Object.fromEntries(typography.map(prop => [prop, style[prop]])),
       color: style.color
     });
@@ -481,7 +481,12 @@ function playMorph(source, opening) {
   const titleAt = textBox(title);
   const long = oldTitle && Math.hypot(oldTitle.left - titleAt.left, oldTitle.top - titleAt.top) >= 84;
   const oldAuthor = source?.parts.get('author')?.box;
-  const bodyDelay = opening && oldAuthor?.bottom > body.getBoundingClientRect().top ? 120 : 0;
+  const bodyTop = body.getBoundingClientRect().top;
+  const oldIcon = source?.parts.get('icon')?.box;
+  // Let the button's icon and label pass over the form before revealing it.
+  let bodyDelay = 0;
+  if (opening && oldAuthor?.bottom > bodyTop) bodyDelay = 120;
+  if (opening && oldIcon && Math.max(oldIcon.bottom, oldTitle?.bottom ?? 0) > bodyTop) bodyDelay = 220;
   const panelColor = getComputedStyle(fill).backgroundColor;
   const parts = [
     [surface, { clipPath: mask(surface, collapsed, radius), opacity: source ? 1 : 0 }, { clipPath: mask(surface, rest, 'var(--radius)'), opacity: 1 }],
@@ -501,13 +506,16 @@ function playMorph(source, opening) {
       continue;
     }
     element.style.transformOrigin = '0 0';
-    if (name === 'cover') {
+    if (name === 'cover' || name === 'icon') {
       const box = element.getBoundingClientRect();
       const from = origin.box;
-      parts.push([element,
-        { transform: `translate(${from.left - box.left}px, ${from.top - box.top}px) scale(${from.width / box.width}, ${from.height / box.height})` },
-        { transform: 'none' }
-      ]);
+      const start = { transform: `translate(${from.left - box.left}px, ${from.top - box.top}px) scale(${from.width / box.width}, ${from.height / box.height})` };
+      const end = { transform: 'none' };
+      if (name === 'icon') {
+        start.color = origin.color;
+        end.color = getComputedStyle(element).color;
+      }
+      parts.push([element, start, end]);
     } else {
       parts.push([element, ...sharedTextFrames(element, origin)]);
     }

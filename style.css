@@ -245,6 +245,7 @@ dialog[data-closing] .dialog-content { pointer-events: none; }
 .detail-cover { flex: none; height: clamp(4.1rem, 18vh, 9rem); aspect-ratio: auto; margin: 0 0 .65rem; border-radius: calc(var(--radius) - .5rem); }
 .detail-cover .cover-art { max-inline-size: 10rem; }
 .detail-heading h2 { margin: 0; }
+.detail-heading--action { position: relative; z-index: 1; display: flex; align-items: center; gap: .42rem; }
 .detail-heading--action h2 { font-family: var(--font-ui); font-weight: var(--action-weight); }
 .detail-heading p { margin: .2rem 0 .45rem; }
 .detail-body { min-block-size: 0; padding: .12rem; overflow-y: auto; overscroll-behavior: contain; }
@@ -260,7 +261,8 @@ dialog[data-closing] .dialog-content { pointer-events: none; }
 #dialog-pages { flex: none; color: var(--muted); }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .38rem; padding-block-start: .1rem; }
 .dialog-actions button { flex: 1 1 auto; padding-inline: .5rem; }
-[data-sharing] .shared-title, [data-sharing] .shared-author, [data-sharing] .shared-cover { opacity: 0; }
+#empty-action[data-clear="true"] .shared-icon { display: none; }
+[data-sharing] :is(.shared-title, .shared-author, .shared-cover, .shared-icon) { opacity: 0; }
 
 .press, .feature-copy, .book-meta { transition: scale var(--hover-duration) var(--press-ease); }
 .feature-copy, .book-meta { transform-origin: left center; }

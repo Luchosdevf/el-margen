@@ -54,7 +54,7 @@
     <main>
       <header class="page-heading">
         <div><h1 id="page-title" tabindex="-1">Tu biblioteca</h1><p id="page-description">Organiza tus libros y retoma la lectura donde la dejaste.</p></div>
-        <button class="primary shaped press" type="button" id="add-book"><svg class="icon"><use href="#i-plus"/></svg><span class="shared-title">Añadir libro</span></button>
+        <button class="primary shaped press" type="button" id="add-book"><svg class="icon shared-icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="shared-title">Añadir libro</span></button>
       </header>
 
       <section class="feature" aria-label="Lectura actual" hidden>
@@ -99,7 +99,7 @@
           <div class="tool-menus" role="group" aria-label="Orden y filtros"></div>
         </div>
         <div class="shelf" id="shelf"></div>
-        <div class="empty" id="empty" hidden><svg class="icon"><use href="#i-books"/></svg><h3 id="empty-title"></h3><p id="empty-text"></p><button class="secondary shaped press" id="empty-action" type="button"><span class="shared-title"></span></button></div>
+        <div class="empty" id="empty" hidden><svg class="icon"><use href="#i-books"/></svg><h3 id="empty-title"></h3><p id="empty-text"></p><button class="secondary shaped press" id="empty-action" type="button"><svg class="icon shared-icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="shared-title"></span></button></div>
       </section>
       <footer class="page-foot"><span>El Margen</span><span>Tu biblioteca se guarda en este navegador.</span></footer>
     </main>
@@ -166,7 +166,10 @@
     </div>
   </template>
   <template id="add-template">
-    <header class="detail-heading detail-heading--action"><h2 class="shared-title" id="dialog-title" tabindex="-1">Añadir libro</h2></header>
+    <header class="detail-heading detail-heading--action">
+      <svg class="icon shared-icon" aria-hidden="true"><use href="#i-plus"/></svg>
+      <h2 class="shared-title" id="dialog-title" tabindex="-1">Añadir libro</h2>
+    </header>
     <div class="detail-body">
       <form id="add-form">
         <label>Título<span class="field-shell shaped"><input name="title" required maxlength="120"></span></label>
