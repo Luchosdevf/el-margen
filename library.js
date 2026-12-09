@@ -1,23 +1,7 @@
+import { mountMorphMenus } from './morph-menu.js';
+
 const $ = (selector, parent = document) => parent.querySelector(selector);
 const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
-const toolbarMenus = [
-  { id: 'sort', label: 'Ordenar', icon: 'i-sort' },
-  { id: 'filter', label: 'Filtros', icon: 'i-filter' }
-];
-const toolbarMenuTemplate = $('#toolbar-menu-template');
-$('.tool-menus').append(...toolbarMenus.map(({ id, label, icon }) => {
-  const menu = toolbarMenuTemplate.content.firstElementChild.cloneNode(true);
-  const trigger = $('.trigger', menu);
-  const panel = $('.panel', menu);
-  trigger.id = `${id}-trigger`;
-  panel.id = `${id}-panel`;
-  trigger.setAttribute('aria-controls', panel.id);
-  panel.setAttribute('aria-labelledby', trigger.id);
-  $('.trigger-text', trigger).textContent = label;
-  $('.trigger-label use', trigger).setAttribute('href', `#${icon}`);
-  panel.append($(`#${id}-options-template`).content.cloneNode(true));
-  return menu;
-}));
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const sidebar = matchMedia('(min-width: 56rem)');
@@ -45,6 +29,13 @@ const dialog = $('#dialog');
 const nav = $('.shelf-nav');
 const indicator = $('.nav-indicator', nav);
 const viewLinks = $$('a[data-view]', nav);
+const closeMenus = mountMorphMenus($('.tool-menus'), [
+  { id: 'sort', label: 'Ordenar', icon: '#i-sort', content: $('#sort-options-template').content.cloneNode(true) },
+  { id: 'filter', label: 'Filtros', icon: '#i-filter', content: $('#filter-options-template').content.cloneNode(true) }
+], {
+  viewportBottom: () => sidebar.matches ? document.documentElement.clientHeight : nav.getBoundingClientRect().top,
+  isSuspended: () => dialog.open
+});
 const shelf = $('#shelf');
 const search = $('#search');
 const filter = $('#filter-form');
@@ -362,70 +353,13 @@ sidebar.addEventListener('change', () => {
   moveIndicator(true);
 });
 
-function centeredInset(start, anchor, panel, limit) {
-  const spare = Math.max(0, panel - anchor);
-  const min = Math.max(0, start + panel - Math.max(limit, start + anchor));
-  const max = Math.min(spare, start - Math.min(8, start));
-  return min <= max ? Math.max(min, Math.min(spare / 2, max)) : spare / 2;
-}
-function positionMenu(menu) {
-  const anchor = menu.parentElement.getBoundingClientRect();
-  const box = menu.getBoundingClientRect();
-  if (!anchor.width || !box.height) return;
-  const bottom = sidebar.matches ? document.documentElement.clientHeight : nav.getBoundingClientRect().top;
-  const x = `${centeredInset(anchor.x, anchor.width, box.width, document.documentElement.clientWidth - 8)}px`;
-  const y = `${centeredInset(anchor.y, anchor.height, box.height, bottom - 8)}px`;
-  if (menu.style.getPropertyValue('--anchor-x') === x && menu.style.getPropertyValue('--anchor-y') === y) return;
-  menu.dataset.positioning = '';
-  menu.style.setProperty('--anchor-x', x);
-  menu.style.setProperty('--anchor-y', y);
-  getComputedStyle(menu.firstElementChild).clipPath;
-  delete menu.dataset.positioning;
-}
-const popovers = $$('.popover');
-const menuObserver = new ResizeObserver(entries => { for (const entry of entries) positionMenu(entry.target); });
-for (const menu of popovers) menuObserver.observe(menu);
-window.addEventListener('resize', () => popovers.forEach(positionMenu));
-function expandedMenus() { return $$('.trigger[aria-expanded="true"]').reverse(); }
-function setExpanded(trigger, open) {
-  const panel = document.getElementById(trigger.getAttribute('aria-controls'));
-  const menu = trigger.parentElement.parentElement;
-  if (open && menu.matches('.popover')) positionMenu(menu);
-  if (!open && panel.contains(document.activeElement)) trigger.focus({ preventScroll: true });
-  trigger.setAttribute('aria-expanded', String(open));
-  panel.inert = !open;
-}
-function closeMenus() { expandedMenus().forEach(trigger => setExpanded(trigger, false)); }
 function syncGenre() {
   $('#genre-value').textContent = $('input[name="genre"]:checked + .choice-caption').textContent;
 }
-document.addEventListener('click', event => {
-  if (dialog.open) return;
-  const trigger = event.target.closest('.trigger');
-  for (const expanded of expandedMenus()) {
-    if (!expanded.parentElement.contains(event.target)) setExpanded(expanded, false);
-  }
-  if (trigger) setExpanded(trigger, trigger.getAttribute('aria-expanded') === 'false');
-  else if (event.detail && event.target.matches('.panel input[type="radio"]')) {
-    setExpanded($(':scope > .trigger', event.target.closest('.morph')), false);
-  }
-});
-document.addEventListener('keydown', event => {
-  if (dialog.open || event.defaultPrevented) return;
-  if (event.key === 'Escape') {
-    const trigger = expandedMenus()[0];
-    if (trigger) { event.preventDefault(); setExpanded(trigger, false); }
-  } else if (event.key === 'Enter' && event.target.matches('.panel input[type="radio"]')) {
-    event.preventDefault();
-    const trigger = $(':scope > .trigger', event.target.closest('.morph'));
-    event.target.click();
-    setExpanded(trigger, false);
-  }
-});
 document.addEventListener('pointerdown', event => {
   if (!event.isPrimary || event.pointerType !== 'touch') return;
   $('[data-pressed]')?.removeAttribute('data-pressed');
-  event.target.closest('button:enabled, .option:not(:has(input:disabled))')?.setAttribute('data-pressed', '');
+  event.target.closest('button:enabled:not(.trigger)')?.setAttribute('data-pressed', '');
 });
 for (const type of ['pointerup', 'pointercancel', 'blur']) {
   window.addEventListener(type, () => $('[data-pressed]')?.removeAttribute('data-pressed'));

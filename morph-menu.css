@@ -1,0 +1,200 @@
+:root {
+  --enter-duration: 700ms;
+  --exit-duration: 480ms;
+  --hover-duration: 180ms;
+  --border-duration: 220ms;
+  --hover-scale: 1.05;
+  --option-hover-scale: 1.02;
+  --press-scale: .95;
+  --enter-ease: cubic-bezier(.48, .03, .16, 1);
+  --exit-ease: cubic-bezier(.52, .02, .15, 1);
+  --press-ease: cubic-bezier(.23, 1, .32, 1);
+  --content-blur: 6px;
+  --control-height: 2.75rem;
+  --control-radius: 1rem;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --enter-ease: linear(0, .045 5%, .11 11%, .19 16%, .66 22%, .8 27%, .88 33%, .94 44%, .98 58%, .995 83%, 1);
+    --exit-ease: linear(0, .025 5%, .07 10%, .21 19%, .58 25%, .81 33%, .91 38%, .96 47%, .99 63%, 1);
+  }
+}
+
+@property --button-width { syntax: "<length>"; inherits: true; initial-value: 118px; }
+.tool-menus { display: flex; gap: .5rem; }
+.menu-slot {
+  --button-width: 7.35rem;
+  position: relative; z-index: 1; flex: 0 0 auto;
+  width: var(--button-width); height: var(--control-height);
+  transition: z-index 0s var(--exit-duration);
+}
+.menu-slot:has(> .popover > .morph > .trigger[aria-expanded="true"]),
+.choice:has(> .morph > .trigger[aria-expanded="true"]) { z-index: 2; transition-delay: 0s; }
+.tool-menus:has(> .menu-slot > .popover > .morph > .trigger[aria-expanded="true"]) > .menu-slot { transition: none; }
+.popover {
+  --closed-left: var(--anchor-x, 0px);
+  --closed-right: calc(100cqi - var(--button-width) - var(--closed-left));
+  --closed-top: var(--anchor-y, 0px);
+  position: absolute; left: calc(-1 * var(--closed-left)); top: calc(-1 * var(--closed-top));
+  inline-size: min(calc(100vw - 1.5rem), max(17rem, var(--button-width) + 1.5rem));
+  container-type: inline-size; pointer-events: none;
+}
+.morph {
+  --cut-top: var(--closed-top, 0px);
+  --cut-right: var(--closed-right);
+  --cut-bottom: calc(100% - var(--control-height) - var(--cut-top));
+  --cut-left: var(--closed-left);
+  --cut-radius: var(--control-radius);
+  --edge: 1px;
+  --frame: var(--line, GrayText);
+  --duration: var(--exit-duration);
+  --ease: var(--exit-ease);
+  --reveal: 120ms;
+  --mask-top: var(--cut-top);
+  --mask-right: var(--cut-right);
+  --mask-bottom: var(--cut-bottom);
+  --mask-left: var(--cut-left);
+  --mask-radius: var(--cut-radius);
+  position: relative; isolation: isolate;
+  transition: clip-path var(--duration) var(--ease), scale var(--hover-duration) var(--press-ease);
+}
+.morph:has(> .trigger[aria-expanded="true"]) {
+  --cut-top: 0px; --cut-right: 0px; --cut-bottom: 0px; --cut-left: 0px;
+  --cut-radius: 1.45rem; --duration: var(--enter-duration); --ease: var(--enter-ease); --reveal: 180ms;
+}
+.morph:has(> .trigger:focus-visible) { --edge: 2px; --frame: var(--accent, Highlight); }
+.morph::before, .morph::after { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+.morph::before { background: var(--frame); transition: background-color var(--border-duration) ease; }
+.morph:has(> .trigger[aria-expanded="true"])::before { transition: none; }
+.morph::after {
+  --mask-top: calc(var(--cut-top) + var(--edge));
+  --mask-right: calc(var(--cut-right) + var(--edge));
+  --mask-bottom: calc(var(--cut-bottom) + var(--edge));
+  --mask-left: calc(var(--cut-left) + var(--edge));
+  --mask-radius: calc(var(--cut-radius) - var(--edge));
+  background: var(--button, ButtonFace);
+  transition: clip-path var(--duration) var(--ease), background-color 120ms var(--press-ease);
+}
+.popover > .morph:has(> .trigger[aria-expanded="true"])::after { background: var(--menu, Canvas); }
+.popover > .morph { transform-origin: calc(var(--closed-left) + var(--button-width) / 2) calc(var(--closed-top) + var(--control-height) / 2); }
+.popover[data-positioning] > .morph,
+.popover[data-positioning] > .morph::after,
+.popover[data-positioning] > .morph > .trigger :is(.trigger-label, .chevron) { transition: none; }
+.trigger {
+  display: flex; align-items: center; justify-content: space-between; gap: .3rem;
+  position: relative; inline-size: 100%; block-size: var(--control-height);
+  padding-inline: .65rem; border: 0; background: transparent; color: var(--ink, CanvasText);
+  font: inherit; font-size: var(--action-size, .875rem); font-weight: var(--action-weight, 650);
+  cursor: pointer; touch-action: manipulation;
+}
+.morph > .trigger:focus-visible { outline: none; }
+.popover > .morph > .trigger { pointer-events: none; }
+.popover > .morph > .trigger::before { content: ""; position: absolute; inset: var(--closed-top) var(--closed-right) auto var(--closed-left); block-size: 100%; pointer-events: auto; }
+.popover > .morph > .trigger[aria-expanded="true"] { pointer-events: auto; }
+
+/* Keep the same icon and text through the morph; only the chevron rotates. */
+.trigger-label {
+  display: flex; align-items: center; gap: .35rem;
+  transform: translate(var(--cut-left), var(--cut-top));
+  transition: transform var(--duration) var(--ease);
+}
+.menu-icon {
+  width: 1rem; height: 1rem; flex: none; fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.chevron {
+  transform: translate(calc(-1 * var(--cut-right)), var(--cut-top)) rotate(0deg);
+  transition: transform var(--duration) var(--ease), opacity var(--reveal) linear;
+}
+.trigger[aria-expanded="true"] .chevron { transform: translate(0px, 0px) rotate(180deg); }
+
+.panel { margin: 0; padding: .3rem .4rem .45rem; border: 0; }
+.popover > .morph > .panel {
+  display: grid;
+  min-block-size: 11.1875rem;
+  margin-inline: 1px; scale: 1; opacity: 1; filter: blur(0px);
+  transform-origin: calc(var(--closed-left) + var(--button-width) / 2 - 1px) calc(var(--closed-top) - var(--control-height) / 2);
+  transition: scale var(--duration) var(--ease), opacity var(--duration) var(--ease), filter var(--duration) var(--ease);
+}
+.menu-options { display: grid; grid-auto-rows: minmax(var(--control-height), 1fr); }
+.popover > .morph > .panel:not([inert]) { pointer-events: auto; }
+.popover > .morph > .panel[inert] { scale: .3; opacity: 0; filter: blur(var(--content-blur)); }
+.panel p { margin: .25rem .3rem; font-size: .76rem; font-weight: 700; }
+.option {
+  box-sizing: border-box;
+  display: flex; align-items: center; gap: .45rem; min-block-size: var(--control-height);
+  padding: .35rem .45rem; border-radius: var(--control-radius); font-size: var(--support-size, .8125rem);
+  cursor: pointer; touch-action: manipulation;
+  transition: scale var(--hover-duration) var(--press-ease);
+}
+.option input { flex: none; margin: 0; accent-color: var(--accent, Highlight); }
+.option:has(input:focus-visible) { outline: 2px solid var(--accent, Highlight); outline-offset: -2px; }
+
+.choice { position: relative; z-index: 1; min-block-size: var(--control-height); margin: .15rem .25rem .35rem; transition: z-index 0s var(--exit-duration); }
+.choice .morph {
+  --closed-left: .25rem; --closed-right: .25rem; --closed-top: var(--control-height); --frame: var(--control-line, GrayText);
+  position: absolute; inset-block-start: calc(-1 * var(--control-height)); inset-inline: -.25rem; display: grid;
+  grid-template-rows: repeat(3, var(--control-height)); pointer-events: none;
+}
+.choice .morph::after { background: var(--field, Canvas); }
+.choice-trigger { grid-area: 2 / 1; pointer-events: auto; z-index: 1; padding-inline: .65rem; }
+.choice-trigger .chevron { transform: translateX(-.25rem); }
+.choice-trigger[aria-expanded="true"] { pointer-events: none; }
+.choice-trigger[aria-expanded="true"] .chevron { opacity: 0; }
+.choice-panel { display: grid; grid-area: 1 / 1 / -1; grid-template-rows: subgrid; padding: 0 .35rem; pointer-events: none; }
+.choice-panel:not([inert]) .option { pointer-events: auto; }
+.choice-panel > .option { grid-row: 1; --caption-y: var(--control-height); }
+.choice-below { grid-row: 2 / 4; }
+.choice-below .option { --caption-y: 0px; }
+.choice-below .option + .option { --caption-y: calc(-1 * var(--control-height)); }
+.choice-caption { position: relative; z-index: 2; pointer-events: none; transition: transform var(--duration) var(--ease), opacity var(--reveal) linear, filter var(--reveal) linear; }
+.choice-panel[inert] input:checked + .choice-caption { transform: translate(-1.05rem, var(--caption-y)); }
+.choice-panel[inert] input, .choice-panel[inert] input:not(:checked) + .choice-caption { opacity: 0; filter: blur(var(--content-blur)); }
+.choice-panel input { transition: opacity var(--reveal) linear, filter var(--reveal) linear; }
+.choice-panel:not([inert]) .choice-below .option:first-child input,
+.choice-panel:not([inert]) .choice-below .option:first-child input:not(:checked) + .choice-caption {
+  transition-delay: calc(var(--duration) * .18);
+}
+
+:is(.morph, .motion-mask), .morph::after, .shaped::before, .shaped::after {
+  clip-path: inset(var(--mask-top, 0px) var(--mask-right, 0px) var(--mask-bottom, 0px) var(--mask-left, 0px) round var(--mask-radius));
+}
+@supports (clip-path: shape(from 0px 0px, line to 1px 1px, close)) {
+  :is(.morph, .motion-mask), .morph::after, .shaped::before, .shaped::after {
+    --x1: var(--mask-left, 0px); --y1: var(--mask-top, 0px);
+    --x2: calc(100% - var(--mask-right, 0px)); --y2: calc(100% - var(--mask-bottom, 0px));
+    --r: var(--mask-radius); --s: calc(var(--r) * .1);
+    clip-path: shape(
+      from calc(var(--x1) + var(--r)) var(--y1),
+      line to calc(var(--x2) - var(--r)) var(--y1),
+      curve to var(--x2) calc(var(--y1) + var(--r)) with calc(var(--x2) - var(--s)) var(--y1) / var(--x2) calc(var(--y1) + var(--s)),
+      line to var(--x2) calc(var(--y2) - var(--r)),
+      curve to calc(var(--x2) - var(--r)) var(--y2) with var(--x2) calc(var(--y2) - var(--s)) / calc(var(--x2) - var(--s)) var(--y2),
+      line to calc(var(--x1) + var(--r)) var(--y2),
+      curve to var(--x1) calc(var(--y2) - var(--r)) with calc(var(--x1) + var(--s)) var(--y2) / var(--x1) calc(var(--y2) - var(--s)),
+      line to var(--x1) calc(var(--y1) + var(--r)),
+      curve to calc(var(--x1) + var(--r)) var(--y1) with var(--x1) calc(var(--y1) + var(--s)) / calc(var(--x1) + var(--s)) var(--y1),
+      close
+    );
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .morph:has(> .trigger[aria-expanded="false"]:hover) { --frame: var(--accent, Highlight); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .morph:has(> .trigger[aria-expanded="false"]:where(:hover)) { scale: var(--hover-scale); }
+  .morph:has(> .choice-trigger[aria-expanded="false"]:where(:hover)),
+  .option:where(:hover) { scale: var(--option-hover-scale); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .option:is(:active, [data-menu-pressed]),
+  .morph:has(> .trigger[aria-expanded="false"]:is(:active, [data-menu-pressed])) { scale: var(--press-scale); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --enter-duration: 0ms; --exit-duration: 0ms; --hover-duration: 0ms; --border-duration: 0ms; --content-blur: 0px; }
+  .morph:has(> .trigger) { --reveal: 0ms; }
+  .morph::after { transition: none; }
+  .popover > .morph > .panel[inert] { scale: 1; }
+}

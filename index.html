@@ -8,6 +8,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="morph-menu.css">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="library.js"></script>
 </head>
@@ -23,7 +24,6 @@
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></symbol>
     <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10m-7 5h4"/></symbol>
     <symbol id="i-sort" viewBox="0 0 24 24"><path d="M4 7h9M4 12h7m-7 5h5M17 6v12m-3-3 3 3 3-3"/></symbol>
-    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19.5 12.4 12 19l-7.5-6.6a4.3 4.3 0 0 1 6.1-6l1.4 1.4 1.4-1.4a4.3 4.3 0 0 1 6.1 6Z"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2Z"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
@@ -37,7 +37,7 @@
         <span><strong>El Margen</strong><small>Biblioteca personal</small></span>
       </a>
       <nav class="shelf-nav" aria-label="Estanterías">
-        <span class="nav-indicator" aria-hidden="true"></span>
+        <span class="nav-indicator motion-mask" aria-hidden="true"></span>
         <a href="#biblioteca" data-view="biblioteca" aria-current="page"><svg class="icon"><use href="#i-books"/></svg><span>Biblioteca</span><small data-count="biblioteca" aria-hidden="true"></small></a>
         <a href="#por-leer" data-view="por-leer"><svg class="icon"><use href="#i-stack"/></svg><span>Por leer</span><small data-count="por-leer" aria-hidden="true"></small></a>
         <a href="#leyendo" data-view="leyendo"><svg class="icon"><use href="#i-bookmark"/></svg><span>En curso</span><small data-count="leyendo" aria-hidden="true"></small></a>
@@ -106,26 +106,13 @@
   </div>
 
   <dialog id="dialog" aria-labelledby="dialog-title">
-    <div class="dialog-surface">
-      <div class="dialog-frame" aria-hidden="true"><div class="dialog-fill"></div></div>
+    <div class="dialog-surface motion-mask">
+      <div class="dialog-frame" aria-hidden="true"><div class="dialog-fill motion-mask"></div></div>
       <div class="dialog-content" id="dialog-content"></div>
     </div>
   </dialog>
   <p id="announcement" class="sr-only" role="status"></p>
 
-  <template id="toolbar-menu-template">
-    <div class="menu-slot">
-      <div class="popover">
-        <div class="morph">
-          <button class="trigger" type="button" aria-expanded="false">
-            <span class="trigger-label"><svg class="icon" aria-hidden="true"><use/></svg><span class="trigger-text"></span></span>
-            <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
-          </button>
-          <div class="panel" role="group" inert></div>
-        </div>
-      </div>
-    </div>
-  </template>
   <template id="sort-options-template">
     <div class="menu-options">
       <label class="option"><input type="radio" name="sort" value="recent" checked> Más recientes</label>
@@ -138,7 +125,7 @@
       <p id="genre-label">Género</p>
       <div class="choice">
         <div class="morph">
-          <button class="trigger choice-trigger" type="button" aria-labelledby="genre-label genre-value" aria-expanded="false" aria-controls="genre-panel"><span id="genre-value">Todos los géneros</span><svg class="icon chevron"><use href="#i-chevron"/></svg></button>
+          <button class="trigger choice-trigger" type="button" aria-labelledby="genre-label genre-value" aria-expanded="false" aria-controls="genre-panel"><span id="genre-value">Todos los géneros</span></button>
           <div class="panel choice-panel" id="genre-panel" role="group" aria-labelledby="genre-label" inert>
             <label class="option"><input type="radio" name="genre" value="all" checked><span class="choice-caption">Todos los géneros</span></label>
             <div class="choice-below">
