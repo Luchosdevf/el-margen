@@ -186,9 +186,10 @@ main { min-inline-size: 0; padding: 2.2rem var(--gutter) 0; }
 .book { position: relative; min-inline-size: 0; }
 .book-trigger { --shape-radius: var(--radius); display: block; inline-size: 100%; height: 100%; padding: 0; color: var(--ink); text-align: start; }
 .book-cover {
+  --cover-ratio: 1.38;
   --cover-base: #315d46; --cover-light: #b3c69d; --cover-ink: #e9e3c3;
   position: relative; display: grid; place-items: center; isolation: isolate; min-inline-size: 0;
-  aspect-ratio: 1.38; overflow: clip; border-radius: calc(var(--radius) - .24rem); corner-shape: squircle;
+  aspect-ratio: var(--cover-ratio); overflow: clip; border-radius: calc(var(--radius) - .24rem); corner-shape: squircle;
   margin: .23rem; background: var(--cover-base);
 }
 .book-cover::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .15; background: repeating-linear-gradient(135deg, transparent 0 4px, var(--cover-ink) 5px, transparent 6px); }
@@ -232,9 +233,7 @@ main { min-inline-size: 0; padding: 2.2rem var(--gutter) 0; }
 
 dialog { position: fixed; inline-size: min(var(--dialog-width, 27rem), calc(100% - 1.5rem)); max-block-size: none; padding: 0; border: 0; overflow: visible; color: var(--ink); background: transparent; }
 dialog[data-positioned] { inset: var(--dialog-top) auto auto var(--dialog-left); margin: 0; }
-dialog::backdrop { background: rgb(10 24 15 / 45%); opacity: 1; transition: opacity var(--enter-duration) var(--enter-ease); }
-dialog[data-closing]::backdrop { opacity: 0; transition: opacity var(--exit-duration) var(--exit-ease); }
-@starting-style { dialog[open]::backdrop { opacity: 0; } }
+dialog::backdrop { background: transparent; }
 .dialog-surface { --mask-radius: var(--radius); position: relative; isolation: isolate; }
 .dialog-frame, .dialog-fill { position: absolute; inset: 0; pointer-events: none; }
 .dialog-frame { z-index: -1; background: var(--line); }
@@ -242,8 +241,17 @@ dialog[data-closing]::backdrop { opacity: 0; transition: opacity var(--exit-dura
 dialog[data-closing] .dialog-frame { background: var(--surface); }
 dialog[data-closing] .dialog-content { pointer-events: none; }
 .dialog-content { display: flex; flex-direction: column; max-inline-size: 32rem; max-block-size: calc(100dvh - 1.5rem); margin-inline: auto; padding: clamp(.65rem, 2.5vw, 1.1rem); }
-.detail-cover { flex: none; height: clamp(4.1rem, 18vh, 9rem); aspect-ratio: auto; margin: 0 0 .65rem; border-radius: calc(var(--radius) - .5rem); }
-.detail-cover .cover-art { max-inline-size: 10rem; }
+.detail-cover-slot { position: relative; flex: none; height: clamp(4.1rem, 18vh, 9rem); margin-block-end: .65rem; }
+.detail-cover {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+  border-radius: calc(var(--radius) - .5rem); container-type: size;
+}
+.detail-cover .cover-art {
+  --art-ratio: calc(var(--cover-ratio) * .6 / .68);
+  width: min(60cqw, calc(68cqh * var(--art-ratio)));
+  height: auto;
+  aspect-ratio: var(--art-ratio);
+}
 .detail-heading h2 { margin: 0; }
 .detail-heading--action { position: relative; z-index: 1; display: flex; align-items: center; gap: .42rem; }
 .detail-heading--action h2 { font-family: var(--font-ui); font-weight: var(--action-weight); }

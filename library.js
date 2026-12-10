@@ -516,16 +516,21 @@ function playMorph(source, opening) {
       continue;
     }
     element.style.transformOrigin = '0 0';
-    if (name === 'cover' || name === 'icon') {
+    if (name === 'cover') {
       const box = element.getBoundingClientRect();
       const from = origin.box;
-      const start = { transform: `translate(${from.left - box.left}px, ${from.top - box.top}px) scale(${from.width / box.width}, ${from.height / box.height})` };
-      const end = { transform: 'none' };
-      if (name === 'icon') {
-        start.color = origin.color;
-        end.color = getComputedStyle(element).color;
-      }
-      parts.push([element, start, end]);
+      // Resize the isolated cover frame; the artwork inside keeps its aspect ratio.
+      parts.push([element,
+        { transform: `translate(${from.left - box.left}px, ${from.top - box.top}px)`, width: `${from.width}px`, height: `${from.height}px` },
+        { transform: 'none', width: `${box.width}px`, height: `${box.height}px` }
+      ]);
+    } else if (name === 'icon') {
+      const box = element.getBoundingClientRect();
+      const from = origin.box;
+      parts.push([element, {
+        transform: `translate(${from.left - box.left}px, ${from.top - box.top}px) scale(${from.width / box.width}, ${from.height / box.height})`,
+        color: origin.color
+      }, { transform: 'none', color: getComputedStyle(element).color }]);
     } else {
       parts.push([element, ...sharedTextFrames(element, origin)]);
     }
