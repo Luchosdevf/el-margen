@@ -64,7 +64,7 @@
             <span class="shared-title feature-title" id="feature-title"></span>
             <span class="shared-author feature-author" id="feature-author"></span>
             <span class="feature-progress">
-              <span class="progress-track" aria-hidden="true"><span id="feature-progress-bar"></span></span>
+              <span class="progress-track shared-progress" aria-hidden="true"><span id="feature-progress-bar"></span></span>
               <span id="feature-pages"></span>
             </span>
             <span class="feature-link">Retomar lectura <svg class="icon"><use href="#i-arrow"/></svg></span>
@@ -149,7 +149,7 @@
         <span class="book-meta">
           <span class="shared-title book-title"></span><span class="shared-author book-author"></span>
           <span class="book-status"></span>
-          <span class="progress-track" aria-hidden="true"><span></span></span>
+          <span class="progress-track shared-progress" aria-hidden="true"><span></span></span>
         </span>
       </button>
       <button class="favorite shaped press" type="button" aria-pressed="false"><svg class="icon"><use href="#i-heart"/></svg></button>
@@ -160,6 +160,9 @@
       <div class="book-cover detail-cover shared-cover"><span class="cover-art"></span></div>
     </div>
     <header class="detail-heading"><h2 class="shared-title" id="dialog-title" tabindex="-1"></h2><p class="shared-author" id="dialog-author"></p></header>
+    <div class="detail-progress-slot" hidden aria-hidden="true">
+      <span class="progress-track detail-progress shared-progress"><span></span></span>
+    </div>
     <div class="detail-body">
       <p class="book-genre" id="dialog-genre"></p>
       <form id="progress-form">

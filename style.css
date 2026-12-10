@@ -163,8 +163,8 @@ main { min-inline-size: 0; padding: 2.2rem var(--gutter) 0; }
 .feature-progress { inline-size: min(100%, 20rem); display: grid; gap: .4rem; margin-block: .8rem .45rem; color: var(--hero-muted); font-size: .76rem; font-variant-numeric: tabular-nums; }
 .progress-track { display: block; block-size: .35rem; border-radius: 999px; overflow: hidden; background: var(--selected); }
 .progress-track > span { display: block; inline-size: 100%; block-size: 100%; border-radius: inherit; background: var(--accent); transform: scaleX(var(--progress, 0)); transform-origin: left; transition: transform var(--section-duration) var(--calm-ease); }
-.feature-progress .progress-track { background: #456952; }
-.feature-progress .progress-track > span { background: #d9b375; }
+:is(.feature-progress .progress-track, .detail-progress--feature) { background: #456952; }
+:is(.feature-progress .progress-track, .detail-progress--feature) > span { background: #d9b375; }
 .feature-link { display: inline-flex; align-items: center; gap: .45rem; border-block-end: 1px solid #8cb098; padding-block-end: .13rem; font-size: .82rem; font-weight: 670; }
 .feature-link .icon { width: 1rem; height: 1rem; }
 .feature-art { display: grid; place-items: center; }
@@ -185,11 +185,12 @@ main { min-inline-size: 0; padding: 2.2rem var(--gutter) 0; }
 .shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.65rem, 1.6vw, 1.2rem); }
 .book { position: relative; min-inline-size: 0; }
 .book-trigger { --shape-radius: var(--radius); display: block; inline-size: 100%; height: 100%; padding: 0; color: var(--ink); text-align: start; }
+.book-cover, .feature-art .shared-cover { border-radius: calc(var(--radius) - .24rem); corner-shape: squircle; }
 .book-cover {
   --cover-ratio: 1.38;
   --cover-base: #315d46; --cover-light: #b3c69d; --cover-ink: #e9e3c3;
   position: relative; display: grid; place-items: center; isolation: isolate; min-inline-size: 0;
-  aspect-ratio: var(--cover-ratio); overflow: clip; border-radius: calc(var(--radius) - .24rem); corner-shape: squircle;
+  aspect-ratio: var(--cover-ratio); overflow: clip;
   margin: .23rem; background: var(--cover-base);
 }
 .book-cover::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .15; background: repeating-linear-gradient(135deg, transparent 0 4px, var(--cover-ink) 5px, transparent 6px); }
@@ -244,7 +245,7 @@ dialog[data-closing] .dialog-content { pointer-events: none; }
 .detail-cover-slot { position: relative; flex: none; height: clamp(4.1rem, 18vh, 9rem); margin-block-end: .65rem; }
 .detail-cover {
   position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
-  border-radius: calc(var(--radius) - .5rem); container-type: size;
+  container-type: size;
 }
 .detail-cover .cover-art {
   --art-ratio: calc(var(--cover-ratio) * .6 / .68);
@@ -260,6 +261,8 @@ dialog[data-closing] .dialog-content { pointer-events: none; }
 .detail-heading--action { display: flex; align-items: center; gap: .42rem; }
 .detail-heading--action h2 { font-family: var(--font-ui); font-weight: var(--action-weight); }
 .detail-heading p { margin: .2rem 0 .45rem; }
+.detail-progress-slot { position: relative; flex: none; height: .35rem; margin-block: .15rem .65rem; }
+.detail-progress { position: absolute; inset: 0; width: 100%; height: 100%; }
 .detail-body { min-block-size: 0; padding: .12rem; overflow-y: auto; overscroll-behavior: contain; }
 .book-genre { margin: .1rem 0 .65rem; color: var(--muted); font-size: .72rem; }
 .detail-body form, .detail-body label { display: grid; gap: .3rem; font-size: var(--support-size); font-weight: var(--action-weight); }
@@ -274,7 +277,7 @@ dialog[data-closing] .dialog-content { pointer-events: none; }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .38rem; padding-block-start: .1rem; }
 .dialog-actions button { flex: 1 1 auto; padding-inline: .5rem; }
 #empty-action[data-clear="true"] .shared-icon { display: none; }
-[data-sharing] :is(.shared-title, .shared-author, .shared-cover, .shared-icon) { opacity: 0; }
+[data-sharing] :is(.shared-title, .shared-author, .shared-cover, .shared-progress, .shared-icon) { opacity: 0; }
 
 .press, .feature-copy, .book-meta { transition: scale var(--hover-duration) var(--press-ease); }
 .feature-copy, .book-meta { transform-origin: left center; }

@@ -376,7 +376,8 @@ $('#empty-action').addEventListener('click', event => {
 });
 
 const typography = ['fontSize', 'fontWeight', 'lineHeight', 'letterSpacing'];
-const shared = ['title', 'author', 'cover', 'icon'];
+const shared = ['title', 'author', 'cover', 'progress', 'icon'];
+const sharedBoxes = new Set(['cover', 'progress']);
 const maskEdges = ['top', 'right', 'bottom', 'left'];
 function textBox(element) {
   const range = document.createRange();
@@ -393,12 +394,13 @@ function captureOrigin(origin) {
   const parts = new Map();
   for (const name of shared) {
     const element = $(`.shared-${name}`, origin);
-    if (!element) continue;
+    if (!element?.getClientRects().length) continue;
     const style = getComputedStyle(element);
     parts.set(name, {
-      box: name === 'cover' || name === 'icon' ? element.getBoundingClientRect() : textBox(element),
+      box: sharedBoxes.has(name) || name === 'icon' ? element.getBoundingClientRect() : textBox(element),
       font: Object.fromEntries(typography.map(prop => [prop, style[prop]])),
-      color: style.color
+      color: style.color,
+      radius: style.borderRadius
     });
   }
   return {
@@ -510,20 +512,20 @@ function playMorph(source, opening) {
   }
   for (const name of shared) {
     const element = $(`.shared-${name}`, dialog);
-    if (!element || element.hidden) continue;
+    if (!element?.getClientRects().length) continue;
     const origin = source?.parts.get(name);
     if (!origin?.box.width || !origin.box.height) {
       parts.push([element, { opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }]);
       continue;
     }
     element.style.transformOrigin = '0 0';
-    if (name === 'cover') {
+    if (sharedBoxes.has(name)) {
       const box = element.getBoundingClientRect();
       const from = origin.box;
-      // Resize the isolated cover frame; the artwork inside keeps its aspect ratio.
+      // Resize within a fixed slot so the cover art and bar ends retain their shape.
       parts.push([element,
-        { transform: `translate(${from.left - box.left}px, ${from.top - box.top}px)`, width: `${from.width}px`, height: `${from.height}px` },
-        { transform: 'none', width: `${box.width}px`, height: `${box.height}px` }
+        { transform: `translate(${from.left - box.left}px, ${from.top - box.top}px)`, width: `${from.width}px`, height: `${from.height}px`, borderRadius: origin.radius },
+        { transform: 'none', width: `${box.width}px`, height: `${box.height}px`, borderRadius: getComputedStyle(element).borderRadius }
       ]);
     } else if (name === 'icon') {
       const box = element.getBoundingClientRect();
@@ -580,6 +582,12 @@ function openDialog(origin, book = null) {
       heading.after(cover.parentElement);
     } else cover.dataset.art = book.art;
     $('#dialog-genre').textContent = book.genre;
+    if (book.status === 'leyendo') {
+      const progress = $('.detail-progress', content);
+      progress.parentElement.hidden = false;
+      progress.classList.toggle('detail-progress--feature', origin === resume);
+      progress.firstElementChild.style.setProperty('--progress', book.page / book.pages);
+    }
     const { status, page } = $('#progress-form').elements;
     status.value = book.status;
     page.value = book.page;
