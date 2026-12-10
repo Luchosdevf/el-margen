@@ -21,6 +21,54 @@ function centeredInset(start, anchor, panel, limit) {
   return min <= max ? Math.max(min, Math.min(spare / 2, max)) : spare / 2;
 }
 
+export function createMorphChoice({ id, name, label, options, value = options[0][0] }) {
+  const field = document.createElement('div');
+  field.className = 'choice-field';
+  field.innerHTML = `
+    <span class="choice-label"></span>
+    <div class="choice">
+      <div class="morph">
+        <button class="trigger choice-trigger" type="button" aria-expanded="false"><span class="choice-value"></span></button>
+        <div class="panel choice-panel" role="group" inert></div>
+      </div>
+    </div>`;
+  const title = field.querySelector('.choice-label');
+  const trigger = field.querySelector('.trigger');
+  const caption = field.querySelector('.choice-value');
+  const panel = field.querySelector('.choice-panel');
+  title.id = `${id}-label`;
+  title.textContent = label;
+  caption.id = `${id}-value`;
+  panel.id = `${id}-panel`;
+  trigger.setAttribute('aria-labelledby', `${title.id} ${caption.id}`);
+  trigger.setAttribute('aria-controls', panel.id);
+  panel.setAttribute('aria-labelledby', title.id);
+  trigger.append(template.content.querySelector('.chevron').cloneNode(true));
+  field.querySelector('.choice').style.setProperty('--choice-rows', options.length);
+
+  options.forEach(([optionValue, text], index) => {
+    const row = document.createElement('label');
+    row.className = 'option';
+    row.style.setProperty('--choice-index', index);
+    row.innerHTML = '<input type="radio"><span class="choice-caption"></span>';
+    const input = row.firstElementChild;
+    input.name = name;
+    input.value = optionValue;
+    input.defaultChecked = optionValue === value;
+    row.lastElementChild.textContent = text;
+    panel.append(row);
+  });
+  syncMorphChoices(field);
+  return field;
+}
+
+export function syncMorphChoices(root) {
+  for (const choice of root.querySelectorAll('.choice')) {
+    const caption = choice.querySelector('input:checked + .choice-caption');
+    choice.querySelector('.choice-value').textContent = caption?.textContent ?? '';
+  }
+}
+
 // Pair with morph-menu.css. Each item supplies its id, label, SVG symbol URL
 // and a node or fragment for its options. The group owns all trigger motion.
 export function mountMorphMenus(group, items, {
@@ -38,10 +86,6 @@ export function mountMorphMenus(group, items, {
     panel.setAttribute('aria-labelledby', trigger.id);
     trigger.querySelector('.trigger-text').textContent = label;
     trigger.querySelector('use').setAttribute('href', icon);
-    const chevron = trigger.querySelector('.chevron');
-    for (const choice of content.querySelectorAll('.choice-trigger')) {
-      choice.append(chevron.cloneNode(true));
-    }
     panel.append(content);
     group.append(slot);
     return slot.firstElementChild;
@@ -67,6 +111,10 @@ export function mountMorphMenus(group, items, {
   for (const menu of popovers) observer.observe(menu);
   window.addEventListener('resize', () => popovers.forEach(position));
 
+  return bindMorphControls(group, { position, isSuspended });
+}
+
+export function bindMorphControls(group, { position = () => {}, isSuspended = () => false } = {}) {
   const expanded = () => [...group.querySelectorAll('.trigger[aria-expanded="true"]')].reverse();
   function setExpanded(trigger, open) {
     const panel = trigger.nextElementSibling;
@@ -81,6 +129,9 @@ export function mountMorphMenus(group, items, {
     return target.closest('.morph').querySelector(':scope > .trigger');
   }
 
+  group.addEventListener('change', event => {
+    if (event.target.matches('.choice-panel input')) syncMorphChoices(group);
+  });
   document.addEventListener('click', event => {
     if (isSuspended()) return;
     for (const trigger of expanded()) {
@@ -123,5 +174,9 @@ export function mountMorphMenus(group, items, {
   });
   for (const type of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(type, clearPress);
 
-  return () => expanded().forEach(trigger => setExpanded(trigger, false));
+  return () => {
+    const triggers = expanded();
+    triggers.forEach(trigger => setExpanded(trigger, false));
+    return triggers.length > 0;
+  };
 }

@@ -1,4 +1,4 @@
-import { mountMorphMenus } from './morph-menu.js';
+import { bindMorphControls, createMorphChoice, mountMorphMenus, syncMorphChoices } from './morph-menu.js';
 
 const $ = (selector, parent = document) => parent.querySelector(selector);
 const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
@@ -7,6 +7,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const sidebar = matchMedia('(min-width: 56rem)');
 const storeKey = 'el-margen-library-1';
 const states = { 'por-leer': 'Por leer', leyendo: 'En curso', terminados: 'Terminado' };
+const genres = ['Narrativa', 'Ensayo'].map(genre => [genre, genre]);
 const views = {
   biblioteca: ['Tu biblioteca', 'Organiza tus libros y retoma la lectura donde la dejaste.'],
   'por-leer': ['Por leer', 'Los libros que estás guardando para después.'],
@@ -29,13 +30,18 @@ const dialog = $('#dialog');
 const nav = $('.shelf-nav');
 const indicator = $('.nav-indicator', nav);
 const viewLinks = $$('a[data-view]', nav);
+const filterContent = $('#filter-options-template').content.cloneNode(true);
+$('#filter-form', filterContent).prepend(createMorphChoice({
+  id: 'genre', name: 'genre', label: 'Género', options: [['all', 'Todos los géneros'], ...genres]
+}));
 const closeMenus = mountMorphMenus($('.tool-menus'), [
   { id: 'sort', label: 'Ordenar', icon: '#i-sort', content: $('#sort-options-template').content.cloneNode(true) },
-  { id: 'filter', label: 'Filtros', icon: '#i-filter', content: $('#filter-options-template').content.cloneNode(true) }
+  { id: 'filter', label: 'Filtros', icon: '#i-filter', content: filterContent }
 ], {
   viewportBottom: () => sidebar.matches ? document.documentElement.clientHeight : nav.getBoundingClientRect().top,
   isSuspended: () => dialog.open
 });
+const closeDialogMenus = bindMorphControls(dialog, { isSuspended: () => !dialog.open || dialog.hasAttribute('data-closing') });
 const shelf = $('#shelf');
 const search = $('#search');
 const filter = $('#filter-form');
@@ -353,9 +359,6 @@ sidebar.addEventListener('change', () => {
   moveIndicator(true);
 });
 
-function syncGenre() {
-  $('#genre-value').textContent = $('input[name="genre"]:checked + .choice-caption').textContent;
-}
 document.addEventListener('pointerdown', event => {
   if (!event.isPrimary || event.pointerType !== 'touch') return;
   $('[data-pressed]')?.removeAttribute('data-pressed');
@@ -366,8 +369,8 @@ for (const type of ['pointerup', 'pointercancel', 'blur']) {
 }
 search.addEventListener('input', render);
 $('#sort-panel').addEventListener('change', render);
-filter.addEventListener('change', () => { syncGenre(); render(); });
-filter.addEventListener('reset', () => requestAnimationFrame(() => { syncGenre(); render(); }));
+filter.addEventListener('change', render);
+filter.addEventListener('reset', () => requestAnimationFrame(() => { syncMorphChoices(filter); render(); }));
 $('#empty-action').addEventListener('click', event => {
   if (event.currentTarget.dataset.clear === 'true') {
     search.value = '';
@@ -591,11 +594,17 @@ function openDialog(origin, book = null) {
       progress.classList.toggle('detail-progress--feature', origin === resume);
       progress.firstElementChild.style.setProperty('--progress', book.page / book.pages);
     }
-    const { status, page } = $('#progress-form').elements;
-    status.value = book.status;
+    $('[data-status-choice]', content).replaceWith(createMorphChoice({
+      id: 'book-status', name: 'status', label: 'Estado', options: Object.entries(states), value: book.status
+    }));
+    const { page } = $('#progress-form').elements;
     page.value = book.page;
     page.max = book.pages;
     $('#dialog-pages').textContent = `/ ${book.pages}`;
+  } else {
+    $('[data-genre-choice]', content).replaceWith(createMorphChoice({
+      id: 'book-genre', name: 'genre', label: 'Género', options: genres
+    }));
   }
   dialog.showModal();
   positionDialog();
@@ -607,13 +616,17 @@ function openDialog(origin, book = null) {
 }
 function closeDialog(afterClose) {
   if (!dialog.open || dialog.hasAttribute('data-closing')) return;
+  closeDialogMenus();
   detail.afterClose = afterClose;
   if (reduced.matches) { finishDialog(); return; }
   const source = captureOrigin(detail.origin);
   dialog.dataset.closing = '';
   playMorph(source, false).then(finishDialog);
 }
-dialog.addEventListener('cancel', event => { event.preventDefault(); closeDialog(); });
+dialog.addEventListener('cancel', event => {
+  event.preventDefault();
+  if (!closeDialogMenus()) closeDialog();
+});
 function finishDialog() {
   const { origin, animations, afterClose } = detail;
   // Restore the trigger before removing the modal from the top layer.
@@ -636,12 +649,13 @@ dialog.addEventListener('change', event => {
   if (!detail.book || event.target.form?.id !== 'progress-form') return;
   const { page, status } = event.target.form.elements;
   const pages = detail.book.pages;
-  if (event.target === status) {
+  if (event.target.name === 'status') {
     if (status.value === 'terminados') page.value = pages;
     if (status.value === 'por-leer') page.value = 0;
     if (status.value === 'leyendo' && Number(page.value) >= pages) page.value = Math.max(0, pages - 1);
   } else if (page.validity.valid) {
     status.value = Number(page.value) >= pages ? 'terminados' : Number(page.value) > 0 ? 'leyendo' : 'por-leer';
+    syncMorphChoices(dialog);
   }
 });
 dialog.addEventListener('submit', event => {
@@ -677,7 +691,7 @@ dialog.addEventListener('submit', event => {
       search.value = '';
       filter.elements.genre.value = 'all';
       filter.elements.favorites.checked = false;
-      syncGenre();
+      syncMorphChoices(filter);
       if (view === 'biblioteca') render();
       else navigate('biblioteca');
       announce(`Añadiste ${title} a tu biblioteca.`);

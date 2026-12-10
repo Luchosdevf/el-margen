@@ -124,19 +124,6 @@
   </template>
   <template id="filter-options-template">
     <form id="filter-form">
-      <p id="genre-label">Género</p>
-      <div class="choice">
-        <div class="morph">
-          <button class="trigger choice-trigger" type="button" aria-labelledby="genre-label genre-value" aria-expanded="false" aria-controls="genre-panel"><span id="genre-value">Todos los géneros</span></button>
-          <div class="panel choice-panel" id="genre-panel" role="group" aria-labelledby="genre-label" inert>
-            <label class="option"><input type="radio" name="genre" value="all" checked><span class="choice-caption">Todos los géneros</span></label>
-            <div class="choice-below">
-              <label class="option"><input type="radio" name="genre" value="Narrativa"><span class="choice-caption">Narrativa</span></label>
-              <label class="option"><input type="radio" name="genre" value="Ensayo"><span class="choice-caption">Ensayo</span></label>
-            </div>
-          </div>
-        </div>
-      </div>
       <label class="option"><input type="checkbox" name="favorites"> Solo favoritos</label>
       <button class="secondary shaped press reset" type="reset">Restablecer filtros</button>
     </form>
@@ -167,7 +154,7 @@
     <div class="detail-body">
       <p class="book-genre" id="dialog-genre"></p>
       <form id="progress-form">
-        <label>Estado<span class="field-shell shaped"><select name="status"><option value="por-leer">Por leer</option><option value="leyendo">En curso</option><option value="terminados">Terminado</option></select></span></label>
+        <div data-status-choice></div>
         <label>Página actual<span class="page-input"><span class="field-shell shaped"><input name="page" type="number" inputmode="numeric" required min="0"></span><span id="dialog-pages"></span></span></label>
         <div class="dialog-actions"><button class="secondary shaped press" type="button" data-close>Cerrar</button><button class="primary shaped press" type="submit">Guardar</button></div>
       </form>
@@ -185,7 +172,7 @@
       <form id="add-form">
         <label>Título<span class="field-shell shaped"><input name="title" required maxlength="120"></span></label>
         <label>Autor o autora<span class="field-shell shaped"><input name="author" required maxlength="100"></span></label>
-        <div class="form-pair"><label>Páginas<span class="field-shell shaped"><input name="pages" type="number" inputmode="numeric" required min="1" max="10000"></span></label><label>Género<span class="field-shell shaped"><select name="genre"><option>Narrativa</option><option>Ensayo</option></select></span></label></div>
+        <div class="form-pair"><label>Páginas<span class="field-shell shaped"><input name="pages" type="number" inputmode="numeric" required min="1" max="10000"></span></label><div data-genre-choice></div></div>
         <div class="dialog-actions"><button class="secondary shaped press" type="button" data-close>Cancelar</button><button class="primary shaped press" type="submit">Añadir</button></div>
       </form>
     </div>

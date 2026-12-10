@@ -1,6 +1,8 @@
 :root {
   --enter-duration: 700ms;
   --exit-duration: 480ms;
+  --enter-reveal: 180ms;
+  --exit-reveal: 120ms;
   --hover-duration: 180ms;
   --border-duration: 220ms;
   --hover-scale: 1.05;
@@ -51,7 +53,7 @@
   --frame: var(--line, GrayText);
   --duration: var(--exit-duration);
   --ease: var(--exit-ease);
-  --reveal: 120ms;
+  --reveal: var(--exit-reveal);
   --mask-top: var(--cut-top);
   --mask-right: var(--cut-right);
   --mask-bottom: var(--cut-bottom);
@@ -62,7 +64,7 @@
 }
 .morph:has(> .trigger[aria-expanded="true"]) {
   --cut-top: 0px; --cut-right: 0px; --cut-bottom: 0px; --cut-left: 0px;
-  --cut-radius: 1.45rem; --duration: var(--enter-duration); --ease: var(--enter-ease); --reveal: 180ms;
+  --cut-radius: 1.45rem; --duration: var(--enter-duration); --ease: var(--enter-ease); --reveal: var(--enter-reveal);
 }
 .morph:has(> .trigger:focus-visible) { --edge: 2px; --frame: var(--accent, Highlight); }
 .morph::before, .morph::after { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; }
@@ -132,29 +134,37 @@
 .option input { flex: none; margin: 0; accent-color: var(--accent, Highlight); }
 .option:has(input:focus-visible) { outline: 2px solid var(--accent, Highlight); outline-offset: -2px; }
 
-.choice { position: relative; z-index: 1; min-block-size: var(--control-height); margin: .15rem .25rem .35rem; transition: z-index 0s var(--exit-duration); }
+.choice-field { display: grid; gap: .3rem; min-inline-size: 0; }
+.panel .choice-field { display: block; }
+.panel .choice-label { display: block; margin: .25rem .3rem; font-size: .76rem; font-weight: 700; }
+.choice {
+  --choice-above: 1;
+  --choice-gutter: .25rem;
+  position: relative; z-index: 1; min-block-size: var(--control-height);
+  margin: .15rem .25rem .35rem; transition: z-index 0s var(--exit-duration);
+}
 .choice .morph {
-  --closed-left: .25rem; --closed-right: .25rem; --closed-top: var(--control-height); --frame: var(--control-line, GrayText);
-  position: absolute; inset-block-start: calc(-1 * var(--control-height)); inset-inline: -.25rem; display: grid;
-  grid-template-rows: repeat(3, var(--control-height)); pointer-events: none;
+  --closed-left: var(--choice-gutter); --closed-right: var(--choice-gutter);
+  --closed-top: calc(var(--choice-above) * var(--control-height)); --frame: var(--control-line, GrayText);
+  position: absolute; inset-block-start: calc(-1 * var(--closed-top)); inset-inline: calc(-1 * var(--choice-gutter)); display: grid;
+  grid-template-rows: repeat(var(--choice-rows), var(--control-height)); pointer-events: none;
+  transform-origin: center calc(var(--closed-top) + var(--control-height) / 2);
 }
 .choice .morph::after { background: var(--field, Canvas); }
-.choice-trigger { grid-area: 2 / 1; pointer-events: auto; z-index: 1; padding-inline: .65rem; }
-.choice-trigger .chevron { transform: translateX(-.25rem); }
+.choice-trigger { grid-row: calc(var(--choice-above) + 1); grid-column: 1; pointer-events: auto; z-index: 1; padding-inline: .65rem; }
+.choice-value { opacity: 0; }
+.choice-trigger .chevron { transform: translateX(calc(-1 * var(--choice-gutter))); }
 .choice-trigger[aria-expanded="true"] { pointer-events: none; }
 .choice-trigger[aria-expanded="true"] .chevron { opacity: 0; }
 .choice-panel { display: grid; grid-area: 1 / 1 / -1; grid-template-rows: subgrid; padding: 0 .35rem; pointer-events: none; }
 .choice-panel:not([inert]) .option { pointer-events: auto; }
-.choice-panel > .option { grid-row: 1; --caption-y: var(--control-height); }
-.choice-below { grid-row: 2 / 4; }
-.choice-below .option { --caption-y: 0px; }
-.choice-below .option + .option { --caption-y: calc(-1 * var(--control-height)); }
+.choice-panel > .option { --caption-y: calc((var(--choice-above) - var(--choice-index)) * var(--control-height)); font-weight: 450; }
 .choice-caption { position: relative; z-index: 2; pointer-events: none; transition: transform var(--duration) var(--ease), opacity var(--reveal) linear, filter var(--reveal) linear; }
 .choice-panel[inert] input:checked + .choice-caption { transform: translate(-1.05rem, var(--caption-y)); }
 .choice-panel[inert] input, .choice-panel[inert] input:not(:checked) + .choice-caption { opacity: 0; filter: blur(var(--content-blur)); }
 .choice-panel input { transition: opacity var(--reveal) linear, filter var(--reveal) linear; }
-.choice-panel:not([inert]) .choice-below .option:first-child input,
-.choice-panel:not([inert]) .choice-below .option:first-child input:not(:checked) + .choice-caption {
+.choice-panel:not([inert]) .option:nth-child(2) input,
+.choice-panel:not([inert]) .option:nth-child(2) input:not(:checked) + .choice-caption {
   transition-delay: calc(var(--duration) * .18);
 }
 
@@ -194,8 +204,10 @@
   .morph:has(> .trigger[aria-expanded="false"]:is(:active, [data-menu-pressed])) { scale: var(--press-scale); }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root { --enter-duration: 0ms; --exit-duration: 0ms; --hover-duration: 0ms; --border-duration: 0ms; --content-blur: 0px; }
-  .morph:has(> .trigger) { --reveal: 0ms; }
+  :root {
+    --enter-duration: 0ms; --exit-duration: 0ms; --enter-reveal: 0ms; --exit-reveal: 0ms;
+    --hover-duration: 0ms; --border-duration: 0ms; --content-blur: 0px;
+  }
   .morph::after { transition: none; }
   .popover > .morph > .panel[inert] { scale: 1; }
 }
