@@ -70,7 +70,8 @@
             <span class="feature-link">Retomar lectura <svg class="icon"><use href="#i-arrow"/></svg></span>
           </span>
           <span class="feature-art" aria-hidden="true">
-            <svg viewBox="0 0 360 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg class="shared-cover" viewBox="0 0 360 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g id="feature-illustration">
               <defs><pattern id="paper-lines" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7 7 0" stroke="#d4e8ce" stroke-opacity=".15"/></pattern></defs>
               <circle cx="186" cy="127" r="103" fill="#315f47"/>
               <circle cx="186" cy="127" r="103" fill="url(#paper-lines)"/>
@@ -85,6 +86,7 @@
                 <path d="M226 72v66l6-7 6 4V69" fill="#ba754c"/>
               </g>
               <path d="M51 101h18m-9-9v18m234 1h18m-9-9v18M84 38h10m-5-5v10m225 98h12m-6-6v12" stroke="#e3dfbc" stroke-width="1.4" stroke-linecap="round"/>
+              </g>
             </svg>
           </span>
         </button>
@@ -166,6 +168,9 @@
         <div class="dialog-actions"><button class="secondary shaped press" type="button" data-close>Cerrar</button><button class="primary shaped press" type="submit">Guardar</button></div>
       </form>
     </div>
+  </template>
+  <template id="feature-cover-template">
+    <svg viewBox="0 0 360 260" fill="none"><use href="#feature-illustration"/></svg>
   </template>
   <template id="add-template">
     <header class="detail-heading detail-heading--action">

@@ -388,7 +388,8 @@ function captureOrigin(origin) {
   if (!origin?.isConnected) return null;
   const anchor = origin === resume ? $('.feature-copy', origin) : origin;
   const bounds = anchor.getBoundingClientRect();
-  if (!bounds.width || bounds.bottom <= 0 || bounds.top >= innerHeight) return null;
+  const surfaceBounds = anchor === origin ? bounds : origin.getBoundingClientRect();
+  if (!bounds.width || surfaceBounds.bottom <= 0 || surfaceBounds.top >= innerHeight) return null;
   const parts = new Map();
   for (const name of shared) {
     const element = $(`.shared-${name}`, origin);
@@ -401,7 +402,7 @@ function captureOrigin(origin) {
     });
   }
   return {
-    bounds, parts, radius: getComputedStyle(origin).borderTopLeftRadius,
+    bounds, surfaceBounds, parts, radius: getComputedStyle(origin).borderTopLeftRadius,
     fill: getComputedStyle(origin, '::after').backgroundColor,
     edge: getComputedStyle(origin, '::before').backgroundColor
   };
@@ -467,7 +468,7 @@ function playMorph(source, opening) {
   // Shared type can change size without shifting the rest of the dialog.
   heading.style.blockSize = `${heading.getBoundingClientRect().height}px`;
   const result = surface.getBoundingClientRect();
-  const bounds = source?.bounds;
+  const bounds = source?.surfaceBounds;
   const collapsed = bounds ? [bounds.top - result.top, result.right - bounds.right, result.bottom - bounds.bottom, bounds.left - result.left] : [6, 6, 6, 6];
   const rest = [0, 0, 0, 0];
   const radius = bounds ? `min(${source.radius}, ${bounds.height / 2}px, ${bounds.width / 2}px)` : 'var(--radius)';
@@ -504,7 +505,7 @@ function playMorph(source, opening) {
       { clipPath: inner(rest, 'var(--radius)'), backgroundColor: panelColor }],
     [body, bodyStart, bodyEnd]
   ];
-  if (opening && source) {
+  if (source) {
     parts.push([frame, { backgroundColor: source.edge }, { backgroundColor: getComputedStyle(frame).backgroundColor }]);
   }
   for (const name of shared) {
@@ -554,12 +555,7 @@ function playMorph(source, opening) {
       fill: opening ? 'backwards' : 'both'
     }));
   }
-  const active = [...detail.animations.values()];
-  if (!opening && source) {
-    detail.handoff = frame.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 105, delay: duration - 105, fill: 'forwards' });
-    active.push(detail.handoff);
-  }
-  return Promise.allSettled(active.map(animation => animation.finished)).then(() => {
+  return Promise.allSettled([...detail.animations.values()].map(animation => animation.finished)).then(() => {
     if (opening && !dialog.hasAttribute('data-closing')) heading.style.blockSize = '';
   });
 }
@@ -575,7 +571,14 @@ function openDialog(origin, book = null) {
   if (book) {
     $('#dialog-title').textContent = book.title;
     $('#dialog-author').textContent = book.author;
-    $('.detail-cover').dataset.art = book.art;
+    const cover = $('.detail-cover');
+    if (origin === resume) {
+      cover.classList.add('detail-cover--feature');
+      cover.replaceChildren($('#feature-cover-template').content.cloneNode(true));
+      const heading = $('.detail-heading', content);
+      heading.classList.add('detail-heading--feature');
+      heading.after(cover.parentElement);
+    } else cover.dataset.art = book.art;
     $('#dialog-genre').textContent = book.genre;
     const { status, page } = $('#progress-form').elements;
     status.value = book.status;
@@ -587,24 +590,25 @@ function openDialog(origin, book = null) {
   positionDialog();
   $('#dialog-title').focus({ preventScroll: true });
   if (!reduced.matches) {
-    if (source) origin.dataset.sharing = '';
     playMorph(source, true);
+    if (source) origin.dataset.sharing = '';
   }
 }
 function closeDialog(afterClose) {
   if (!dialog.open || dialog.hasAttribute('data-closing')) return;
   detail.afterClose = afterClose;
-  if (reduced.matches) { dialog.close(); return; }
+  if (reduced.matches) { finishDialog(); return; }
   const source = captureOrigin(detail.origin);
   dialog.dataset.closing = '';
-  playMorph(source, false).then(() => dialog.close());
+  playMorph(source, false).then(finishDialog);
 }
 dialog.addEventListener('cancel', event => { event.preventDefault(); closeDialog(); });
-dialog.addEventListener('close', () => {
-  const { origin, animations, afterClose, handoff } = detail;
-  animations.forEach(animation => animation.cancel());
-  handoff?.cancel();
+function finishDialog() {
+  const { origin, animations, afterClose } = detail;
+  // Restore the trigger before removing the modal from the top layer.
   delete origin.dataset.sharing;
+  dialog.close();
+  animations.forEach(animation => animation.cancel());
   delete dialog.dataset.closing;
   delete dialog.dataset.positioned;
   dialog.removeAttribute('style');
@@ -615,7 +619,7 @@ dialog.addEventListener('close', () => {
   afterClose?.();
   if (origin.isConnected && origin.getClientRects().length) origin.focus({ preventScroll: true });
   else search.focus({ preventScroll: true });
-});
+}
 dialog.addEventListener('click', event => { if (event.target.closest('[data-close]')) closeDialog(); });
 dialog.addEventListener('change', event => {
   if (!detail.book || event.target.form?.id !== 'progress-form') return;
@@ -692,7 +696,6 @@ reduced.addEventListener('change', () => {
   if (!reduced.matches) return;
   for (const animation of document.getAnimations()) if (['interface', 'favorite'].includes(animation.id)) animation.cancel();
   detail?.animations.forEach(animation => animation.cancel());
-  detail?.handoff?.cancel();
 });
 setTheme();
 changeView(view, { initial: true });

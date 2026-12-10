@@ -252,8 +252,12 @@ dialog[data-closing] .dialog-content { pointer-events: none; }
   height: auto;
   aspect-ratio: var(--art-ratio);
 }
+.detail-cover--feature { background: var(--hero); }
+.detail-cover--feature::after { content: none; }
+.detail-cover--feature svg { display: block; width: 100%; height: 100%; }
 .detail-heading h2 { margin: 0; }
-.detail-heading--action { position: relative; z-index: 1; display: flex; align-items: center; gap: .42rem; }
+.detail-heading--action, .detail-heading--feature { position: relative; z-index: 1; }
+.detail-heading--action { display: flex; align-items: center; gap: .42rem; }
 .detail-heading--action h2 { font-family: var(--font-ui); font-weight: var(--action-weight); }
 .detail-heading p { margin: .2rem 0 .45rem; }
 .detail-body { min-block-size: 0; padding: .12rem; overflow-y: auto; overscroll-behavior: contain; }
