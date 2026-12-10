@@ -376,7 +376,7 @@ $('#empty-action').addEventListener('click', event => {
 });
 
 const typography = ['fontSize', 'fontWeight', 'lineHeight', 'letterSpacing'];
-const shared = ['title', 'author', 'cover', 'progress', 'icon'];
+const shared = ['title', 'author', 'cover', 'status', 'progress', 'icon'];
 const sharedBoxes = new Set(['cover', 'progress']);
 const maskEdges = ['top', 'right', 'bottom', 'left'];
 function textBox(element) {
@@ -582,6 +582,9 @@ function openDialog(origin, book = null) {
       heading.after(cover.parentElement);
     } else cover.dataset.art = book.art;
     $('#dialog-genre').textContent = book.genre;
+    const badge = $('.detail-status', content);
+    badge.dataset.status = book.status;
+    badge.textContent = states[book.status];
     if (book.status === 'leyendo') {
       const progress = $('.detail-progress', content);
       progress.parentElement.hidden = false;

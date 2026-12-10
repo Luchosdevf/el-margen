@@ -220,7 +220,7 @@ main { min-inline-size: 0; padding: 2.2rem var(--gutter) 0; }
 .book-title, .detail-heading h2 { font: 700 var(--book-title-size) / 1.18 var(--font-display); letter-spacing: -.025em; overflow-wrap: anywhere; }
 .book-author, .detail-heading p { color: var(--muted); font-size: var(--support-size); overflow-wrap: anywhere; }
 .book-status { justify-self: start; padding: .17rem .43rem; margin-block-start: .18rem; border-radius: 999px; background: var(--field); color: var(--muted); font-size: .68rem; font-weight: 690; }
-.book[data-status="leyendo"] .book-status { background: var(--selected); color: var(--accent); }
+.book[data-status="leyendo"] .book-status, .detail-status[data-status="leyendo"] { background: var(--selected); color: var(--accent); }
 .book-meta .progress-track { block-size: 2px; margin-block-start: .35rem; }
 .favorite { position: absolute; inset-block-start: .55rem; inset-inline-end: .55rem; display: grid; place-items: center; width: var(--control-height); height: var(--control-height); padding: 0; color: var(--accent); }
 .favorite[aria-pressed="true"] .icon { fill: currentColor; }
@@ -261,6 +261,7 @@ dialog[data-closing] .dialog-content { pointer-events: none; }
 .detail-heading--action { display: flex; align-items: center; gap: .42rem; }
 .detail-heading--action h2 { font-family: var(--font-ui); font-weight: var(--action-weight); }
 .detail-heading p { margin: .2rem 0 .45rem; }
+.detail-status { flex: none; align-self: flex-start; margin-block-end: .4rem; }
 .detail-progress-slot { position: relative; flex: none; height: .35rem; margin-block: .15rem .65rem; }
 .detail-progress { position: absolute; inset: 0; width: 100%; height: 100%; }
 .detail-body { min-block-size: 0; padding: .12rem; overflow-y: auto; overscroll-behavior: contain; }
@@ -277,7 +278,7 @@ dialog[data-closing] .dialog-content { pointer-events: none; }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .38rem; padding-block-start: .1rem; }
 .dialog-actions button { flex: 1 1 auto; padding-inline: .5rem; }
 #empty-action[data-clear="true"] .shared-icon { display: none; }
-[data-sharing] :is(.shared-title, .shared-author, .shared-cover, .shared-progress, .shared-icon) { opacity: 0; }
+[data-sharing] :is(.shared-title, .shared-author, .shared-cover, .shared-status, .shared-progress, .shared-icon) { opacity: 0; }
 
 .press, .feature-copy, .book-meta { transition: scale var(--hover-duration) var(--press-ease); }
 .feature-copy, .book-meta { transform-origin: left center; }
