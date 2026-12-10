@@ -571,7 +571,7 @@ function openDialog(origin, book = null) {
   const source = captureOrigin(origin);
   const content = $('#dialog-content');
   content.replaceChildren($(book ? '#detail-template' : '#add-template').content.cloneNode(true));
-  detail = { origin, book, cover: [0, 0, 0, 0], animations: new Map() };
+  detail = { origin, book, draftStatus: book?.status, cover: [0, 0, 0, 0], animations: new Map() };
   updateDialogAnchor(source);
   if (book) {
     $('#dialog-title').textContent = book.title;
@@ -625,7 +625,7 @@ function updateStatusBadge(status, returning = false) {
   const reveal = from => {
     badge.dataset.status = status;
     badge.textContent = states[status];
-    animate(badge, [from, sharp], 180, timing('--press-ease'), 'status-badge');
+    animate(badge, [from, sharp], returning ? 180 : 500, returning ? timing('--press-ease') : 'ease-out', 'status-badge');
   };
   if (!changed && !previous) return;
   if (reduced.matches) {
@@ -634,7 +634,7 @@ function updateStatusBadge(status, returning = false) {
   } else if (!changed || returning) {
     reveal(changed ? blurred : visible);
   } else {
-    const exit = animate(badge, [visible, blurred], 90, 'ease-in', 'status-badge');
+    const exit = animate(badge, [visible, blurred], 180, 'ease-in', 'status-badge');
     exit.finished.then(() => reveal(blurred), () => {});
   }
 }
@@ -679,18 +679,24 @@ dialog.addEventListener('change', event => {
     if (status.value === 'terminados') page.value = pages;
     if (status.value === 'por-leer') page.value = 0;
     if (status.value === 'leyendo' && Number(page.value) >= pages) page.value = Math.max(0, pages - 1);
-    const panel = event.target.closest('.choice-panel');
-    for (const animation of panel.getAnimations({ subtree: true })) {
-      if (animation.id === 'status-option') animation.cancel();
-    }
-    animate(event.target.nextElementSibling, [
-      { filter: `blur(${timing('--content-blur')})` },
-      { filter: 'blur(0px)' }
-    ], 180, timing('--press-ease'), 'status-option');
   } else if (page.validity.valid) {
     status.value = Number(page.value) >= pages ? 'terminados' : Number(page.value) > 0 ? 'leyendo' : 'por-leer';
     syncMorphChoices(dialog);
   }
+  if (detail.draftStatus === status.value) return;
+  detail.draftStatus = status.value;
+  const panel = $('#book-status-panel', dialog);
+  for (const animation of panel.getAnimations({ subtree: true })) {
+    if (animation.id === 'status-option') animation.cancel();
+  }
+  const blur = parseFloat(timing('--content-blur'));
+  const closeDuration = parseFloat(timing('--exit-duration'));
+  // Leave some blur at the end of the menu morph so the closed button resolves too.
+  animate($('input:checked + .choice-caption', panel), [
+    { filter: `blur(${blur}px)` },
+    { filter: `blur(${blur / 2}px)`, offset: .6, easing: 'ease-out' },
+    { filter: 'blur(0px)' }
+  ], closeDuration + 320, 'linear', 'status-option');
   updateStatusBadge(status.value);
 });
 dialog.addEventListener('submit', event => {
