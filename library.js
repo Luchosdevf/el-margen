@@ -614,12 +614,38 @@ function openDialog(origin, book = null) {
     if (source) origin.dataset.sharing = '';
   }
 }
+function updateStatusBadge(status, returning = false) {
+  const badge = $('.detail-status', dialog);
+  const previous = badge.getAnimations().find(animation => animation.id === 'status-badge');
+  const style = getComputedStyle(badge);
+  const visible = { filter: style.filter, opacity: style.opacity };
+  const sharp = { filter: 'blur(0px)', opacity: 1 };
+  const blurred = { filter: `blur(${timing('--content-blur')})`, opacity: .15 };
+  const changed = badge.dataset.status !== status;
+  const reveal = from => {
+    badge.dataset.status = status;
+    badge.textContent = states[status];
+    animate(badge, [from, sharp], 180, timing('--press-ease'), 'status-badge');
+  };
+  if (!changed && !previous) return;
+  if (reduced.matches) {
+    previous?.cancel();
+    reveal(sharp);
+  } else if (!changed || returning) {
+    reveal(changed ? blurred : visible);
+  } else {
+    const exit = animate(badge, [visible, blurred], 90, 'ease-in', 'status-badge');
+    exit.finished.then(() => reveal(blurred), () => {});
+  }
+}
+
 function closeDialog(afterClose) {
   if (!dialog.open || dialog.hasAttribute('data-closing')) return;
   closeDialogMenus();
   detail.afterClose = afterClose;
   if (reduced.matches) { finishDialog(); return; }
   const source = captureOrigin(detail.origin);
+  if (detail.book) updateStatusBadge(detail.book.status, true);
   dialog.dataset.closing = '';
   playMorph(source, false).then(finishDialog);
 }
@@ -653,10 +679,19 @@ dialog.addEventListener('change', event => {
     if (status.value === 'terminados') page.value = pages;
     if (status.value === 'por-leer') page.value = 0;
     if (status.value === 'leyendo' && Number(page.value) >= pages) page.value = Math.max(0, pages - 1);
+    const panel = event.target.closest('.choice-panel');
+    for (const animation of panel.getAnimations({ subtree: true })) {
+      if (animation.id === 'status-option') animation.cancel();
+    }
+    animate(event.target.nextElementSibling, [
+      { filter: `blur(${timing('--content-blur')})` },
+      { filter: 'blur(0px)' }
+    ], 180, timing('--press-ease'), 'status-option');
   } else if (page.validity.valid) {
     status.value = Number(page.value) >= pages ? 'terminados' : Number(page.value) > 0 ? 'leyendo' : 'por-leer';
     syncMorphChoices(dialog);
   }
+  updateStatusBadge(status.value);
 });
 dialog.addEventListener('submit', event => {
   event.preventDefault();
@@ -719,7 +754,12 @@ shelf.addEventListener('click', event => {
 
 reduced.addEventListener('change', () => {
   if (!reduced.matches) return;
-  for (const animation of document.getAnimations()) if (['interface', 'favorite'].includes(animation.id)) animation.cancel();
+  if (detail?.book && !dialog.hasAttribute('data-closing')) {
+    updateStatusBadge($('#progress-form').elements.status.value);
+  }
+  for (const animation of document.getAnimations()) {
+    if (['interface', 'favorite', 'status-badge', 'status-option'].includes(animation.id)) animation.cancel();
+  }
   detail?.animations.forEach(animation => animation.cancel());
 });
 setTheme();
